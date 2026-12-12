@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bilimdon Kids — rivojlanish o‘yinlari</title>
+<style>
+:root{--blue:#2457a6;--bg:#f3f6fc;--ink:#17243b;--muted:#64748b;--card:#fff;--line:#e3e9f3;--green:#16834a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(120deg,#173b72,#3479c9);color:white;padding:28px 18px}
+.wrap{max-width:980px;margin:auto;padding:0 16px}h1{margin:0;font-size:clamp(27px,5vw,40px)}header p{margin:8px 0 0;color:#e4efff}
+main{padding:22px 0 50px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}.stat,.panel,.game{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.stat b{display:block;font-size:25px}.stat span,.muted{color:var(--muted);font-size:13px}
+h2{font-size:21px;margin:0 0 13px}.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.game{cursor:pointer;text-align:left;color:inherit;font:inherit;transition:.15s}.game:hover,.game:focus{border-color:var(--blue);transform:translateY(-2px)}.emoji{font-size:29px}.game strong{display:block;margin:5px 0}.game small{color:var(--muted)}
+.panel{margin-top:18px}.hidden{display:none!important}.topline{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.pill{background:#eaf1ff;color:#214f9b;border-radius:30px;padding:5px 11px;font-size:13px}
+.progress{height:8px;background:#e8edf5;border-radius:20px;overflow:hidden;margin:12px 0 18px}.progress div{height:100%;background:#3479c9;width:0}
+.question{font-size:20px;font-weight:700;margin:12px 0}.answers{display:grid;gap:9px}.answer{border:1px solid var(--line);background:white;border-radius:11px;padding:12px;text-align:left;font:inherit;cursor:pointer}.answer.selected{border:2px solid var(--blue);background:#eef4ff}.answer:disabled{cursor:default}.feedback{padding:12px;border-radius:12px;background:#f0f5fc;margin-top:12px}.correct{color:var(--green);font-weight:700}.wrong{color:#a45a00;font-weight:700}
+button.primary{border:0;background:var(--blue);color:white;padding:11px 17px;border-radius:11px;font:inherit;font-weight:650;cursor:pointer;margin-top:14px}button.secondary{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 15px;border-radius:11px;font:inherit;cursor:pointer;margin-top:14px}
+.results{display:grid;gap:11px}.resultrow{display:grid;grid-template-columns:1fr auto;gap:8px}.bar{grid-column:1/-1;height:8px;background:#e8edf5;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:#3479c9}
+footer{color:var(--muted);font-size:13px;padding:12px 0 30px}
+@media(max-width:520px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>🌟 Bilimdon Kids</h1><p>8 yoshli bolalar uchun bitta platformada 7 ta interaktiv rivojlanish o‘yini</p></div></header>
+<main class="wrap">
+<div class="stats">
+ <div class="stat"><b id="done">0/21</b><span>Bajarilgan topshiriqlar</span></div>
+ <div class="stat"><b id="right">0</b><span>To‘g‘ri javoblar</span></div>
+ <div class="stat"><b id="percent">0%</b><span>To‘g‘ri javob ulushi</span></div>
+</div>
+<section><h2>🎮 O‘yinlardan birini tanlang</h2><div class="games" id="games"></div></section>
+<section class="panel hidden" id="play">
+ <div class="topline"><h2 id="gameTitle">O‘yin</h2><span class="pill" id="counter">1/3</span></div>
+ <div class="muted" id="skill"></div><div class="progress"><div id="progress"></div></div>
+ <div class="question" id="question"></div><div class="answers" id="answers"></div>
+ <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+ <button class="primary" id="check" disabled>Javobni tekshirish</button>
+ <button class="primary hidden" id="next">Keyingi savol</button>
+</section>
+<section class="panel"><div class="topline"><h2>📊 Rivojlanish kuzatuvi</h2><button class="secondary" id="reset">Natijalarni tozalash</button></div>
+<p class="muted">Har bir yo‘nalishdagi natijalar shu qurilmada saqlanadi. Bu o‘yinlar kuzatuv vositasi bo‘lib, klinik yoki psixologik tashxis bermaydi.</p>
+<div class="results" id="results"></div></section>
+</main><footer class="wrap">Bilimdon Kids · Kattalar bolaga savollarni o‘qib berishi mumkin. Natijalarni bolaning harakatlari va kundalik faoliyati bilan birga baholang.</footer>
+<script>
+const games=[
+{name:"Matematik sehrgar",emoji:"🧮",skill:"Matematik fikrlash",desc:"Hisoblash va sonlarni taqqoslash",qs:[
+["27 + 15 nechaga teng?",["32","42","52","41"],1,"27 + 15 = 42."],
+["Qaysi son eng katta?",["68","86","78","67"],1,"86 eng katta son."],
+["5 ta olmaga yana 4 ta qo‘shildi. Jami nechta?",["8","9","10","7"],1,"5 + 4 = 9."]]},
+{name:"Mantiq detektivi",emoji:"🧩",skill:"Mantiqiy fikrlash",desc:"Qonuniyat va sabab-oqibat",qs:[
+["2, 4, 6, 8, ... Keyingi son?",["9","10","12","11"],1,"Har safar 2 qo‘shilyapti."],
+["Qaysi biri boshqalardan farq qiladi?",["Olma","Nok","Sabzi","Uzum"],2,"Sabzi sabzavot, qolganlari meva."],
+["Ali Validdan baland. Vali Sardordan baland. Eng past kim?",["Ali","Vali","Sardor","Aniqlab bo‘lmaydi"],2,"Sardor eng past bo‘yli."]]},
+{name:"Xotira chempioni",emoji:"🧠",skill:"Xotira",desc:"Eslab qolish va qayta tiklash",qs:[
+["QIZIL – KO‘K – SARIQ. Ikkinchi rang qaysi?",["Qizil","Ko‘k","Sariq","Yashil"],1,"Ikkinchi rang ko‘k."],
+["Dushanba, Seshanba, Chorshanba. Birinchi kun?",["Chorshanba","Seshanba","Dushanba","Juma"],2,"Birinchi kun dushanba."],
+["5, 9, 3, 7. Uchinchi son qaysi?",["5","9","3","7"],2,"Uchinchi son 3."]]},
+{name:"Diqqat kuzatuvchisi",emoji:"👀",skill:"Diqqat va kuzatuvchanlik",desc:"Sinchkovlik va farqlash",qs:[
+["Qaysi qatorda barcha harflar bir xil?",["AAAAA","AAABA","ABAAA","AABAA"],0,"Birinchi qatorda barcha harflar A."],
+["7, 2, 7, 4, 7. Nechta 7 bor?",["1","2","3","4"],2,"Uchta 7 bor."],
+["Qaysi so‘zda M harfi bor?",["Olma","Nok","Anor","Uzum"],0,"Olma so‘zida M harfi bor."]]},
+{name:"Kitobxon bola",emoji:"📚",skill:"O‘qish va tushunish",desc:"Matn mazmunini anglash",qs:[
+["“Bahorda daraxtlar gullaydi.” Qaysi fasl?",["Qish","Kuz","Bahor","Yoz"],2,"Matnda bahor tasvirlangan."],
+["“Jasur kitob o‘qishni yaxshi ko‘radi.” Jasur nimani yaxshi ko‘radi?",["Rasm chizish","Kitob o‘qish","Futbol","Suzish"],1,"Jasur kitob o‘qishni yaxshi ko‘radi."],
+["“Mehribon” so‘ziga yaqin ma’noli so‘z?",["Qo‘pol","G‘amxo‘r","Dangasa","Jahldor"],1,"Mehribon va g‘amxo‘r so‘zlari yaqin ma’noli."]]},
+{name:"Muammo yechuvchi",emoji:"💡",skill:"Muammoni hal qilish",desc:"Vaziyatlarda yechim topish",qs:[
+["Yomg‘ir yog‘moqda. Ko‘chaga chiqishda nima olasan?",["Soyabon","Quyosh ko‘zoynagi","Ventilyator","O‘yinchoq"],0,"Soyabon yomg‘irdan saqlaydi."],
+["Do‘sting ruchkasini yo‘qotdi. Nima qilasan?",["Ustidan kulaman","Yordam bermayman","Birgalikda qidiraman","Jahlim chiqadi"],2,"Birgalikda qidirish yordam beradi."],
+["Vazifang qiyin bo‘ldi. Nima qilasan?",["Tashlab ketaman","Qayta urinaman yoki yordam so‘rayman","Daftarni yopaman","Xalaqit beraman"],1,"Qayta urinish va yordam so‘rash foydali."]]},
+{name:"Mehr va do‘stlik",emoji:"❤️",skill:"Hissiy va ijtimoiy ko‘nikmalar",desc:"Empatiya, hamkorlik va muloqot",qs:[
+["Do‘sting xafa. Nima qilasan?",["Mazax qilaman","Holatini so‘rab, tinglayman","E’tibor bermayman","Janjallashaman"],1,"Boshqalarni tinglash va tushunish muhim."],
+["Ikki bola bitta o‘yinchoqni xohladi. Nima qilish kerak?",["Tortib olish","Urishish","Navbat bilan o‘ynash","O‘yinni buzish"],2,"Navbat bilan o‘ynash adolatli."],
+["Kimdir senga yordam berdi. Nima deysan?",["Rahmat","Hech narsa","Ket","Menga baribir"],0,"Minnatdorchilik bildirish yaxshi odat."]]}
+];
+let state=JSON.parse(localStorage.getItem("bk-progress")||"{}");
+let current=-1,qi=0,chosen=null,answered=false;
+function save(){localStorage.setItem("bk-progress",JSON.stringify(state));renderStats()}
+function stats(i){return state[i]||{done:0,right:0}}
+function renderStats(){
+ let d=0,r=0;games.forEach((g,i)=>{d+=stats(i).done;r+=stats(i).right});
+ document.getElementById("done").textContent=d+"/21";document.getElementById("right").textContent=r;
+ document.getElementById("percent").textContent=d?Math.round(r/d*100)+"%":"0%";
+ document.getElementById("results").innerHTML=games.map((g,i)=>{let s=stats(i),p=s.done?Math.round(s.right/s.done*100):0;return `<div class="resultrow"><span>${g.emoji} ${g.skill}</span><b>${s.right}/${s.done}</b><div class="bar"><i style="width:${p}%"></i></div></div>`}).join("");
+ document.querySelectorAll(".game").forEach((el,i)=>{let s=stats(i);el.querySelector("small").textContent=`${gamedesc(i)} · ${s.right}/${s.done} to‘g‘ri`});
+}
+function gamedesc(i){return games[i].desc}
+function renderGames(){document.getElementById("games").innerHTML=games.map((g,i)=>`<button class="game" data-i="${i}"><span class="emoji">${g.emoji}</span><strong>${g.name}</strong><small>${g.desc}</small></button>`).join("");document.querySelectorAll(".game").forEach(b=>b.onclick=()=>start(+b.dataset.i))}
+function start(i){current=i;qi=0;document.getElementById("play").classList.remove("hidden");showQuestion();document.getElementById("play").scrollIntoView({behavior:"smooth",block:"start"})}
+function showQuestion(){
+ let g=games[current],q=g.qs[qi];chosen=null;answered=false;
+ document.getElementById("gameTitle").textContent=g.emoji+" "+g.name;document.getElementById("skill").textContent=g.skill+" · "+g.desc;
+ document.getElementById("counter").textContent=(qi+1)+"/3";document.getElementById("progress").style.width=((qi+1)/3*100)+"%";
+ document.getElementById("question").textContent=q[0];document.getElementById("feedback").classList.add("hidden");
+ document.getElementById("answers").innerHTML=q[1].map((a,i)=>`<button class="answer" data-a="${i}">${String.fromCharCode(65+i)}. ${a}</button>`).join("");
+ document.querySelectorAll(".answer").forEach(b=>b.onclick=()=>{if(answered)return;chosen=+b.dataset.a;document.querySelectorAll(".answer").forEach(x=>x.classList.toggle("selected",x===b));document.getElementById("check").disabled=false});
+ document.getElementById("check").classList.remove("hidden");document.getElementById("check").disabled=true;document.getElementById("next").classList.add("hidden");
+}
+document.getElementById("check").onclick=()=>{
+ if(chosen===null||answered)return;answered=true;let q=games[current].qs[qi],ok=chosen===q[2],s=stats(current);
+ s.done++;if(ok)s.right++;state[current]=s;save();
+ document.querySelectorAll(".answer").forEach((b,i)=>{b.disabled=true;if(i===q[2])b.style.borderColor="#16834a";if(i===chosen&&!ok)b.style.borderColor="#c47a19"});
+ let f=document.getElementById("feedback");f.classList.remove("hidden");f.innerHTML=`<div class="${ok?"correct":"wrong"}">${ok?"✓ To‘g‘ri javob! Barakalla!":"Bu safar to‘g‘ri javob emas."}</div><div>${ok?"": "To‘g‘ri javob: "+q[1][q[2]]+". "}${q[3]}</div>`;
+ document.getElementById("check").classList.add("hidden");let n=document.getElementById("next");n.classList.remove("hidden");n.textContent=qi===2?"O‘yin yakuni":"Keyingi savol";
+};
+document.getElementById("next").onclick=()=>{if(qi<2){qi++;showQuestion()}else{document.getElementById("question").textContent="🎉 O‘yin yakunlandi!";document.getElementById("answers").innerHTML="<p>Natijangiz umumiy kuzatuv jadvaliga qo‘shildi. Boshqa o‘yinni tanlashingiz mumkin.</p>";document.getElementById("feedback").classList.add("hidden");document.getElementById("counter").textContent="3/3";document.getElementById("check").classList.add("hidden");document.getElementById("next").classList.add("hidden");document.getElementById("progress").style.width="100%";}};
+document.getElementById("reset").onclick=()=>{if(confirm("Barcha saqlangan natijalar o‘chirilsinmi?")){state={};save();renderGames()}};
+renderGames();renderStats();
+</script></body></html>
